@@ -43,4 +43,4 @@ keymap.set("n", "<C-d>", "<C-d>zz", { desc = "Move down half page with cursor in
 keymap.set("n", "<C-u>", "<C-u>zz", { desc = "Move up half page with cursor in middle" })
 
 -- remap for pasting
-keymap.set("x", "<leader>p", '"_dp')
+vim.keymap.set("x", "<leader>p", [["_p]])
