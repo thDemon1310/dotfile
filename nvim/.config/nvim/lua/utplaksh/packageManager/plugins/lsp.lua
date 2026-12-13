@@ -1,73 +1,38 @@
-vim.pack.add({
-	-- === COnfigration for the lsp ===
-	-- nvim lsp-config
-	"https://github.com/neovim/nvim-lspconfig",
-	-- nvim lsp manager mason
-	"https://github.com/mason-org/mason.nvim",
-	-- mason Lspcongi
-	"https://github.com/mason-org/mason-lspconfig.nvim",
-	-- Mason tool installer
-	"https://github.com/WhoIsSethDaniel/mason-tool-installer.nvim",
+vim.lsp.config("*", {
+	capabilities = require("blink.cmp").get_lsp_capabilities(),
 })
-require("mason").setup()
-local lsp_names = {
-	"lua_ls",
-	"eslint",
-	"vtsls",
-	"tailwindcss",
-	"graphql",
-	"html",
-}
-require("mason-lspconfig").setup({
-	ensure_installed = lsp_names,
-})
-require("mason-tool-installer").setup({
-	ensure_installed = {
-		"prettier",
-		"stylua",
-		"dotenv-linter",
-		"css-lsp",
-		"docker-language-server",
-	},
-})
-local capabilities = require("blink.cmp").get_lsp_capabilities()
-vim.lsp.config("*", { capabilities = capabilities })
-vim.lsp.config("lua_ls", {
-	settings = {
-		Lua = {
-			runtime = { version = "LuaJIT" },
-			diagnostics = { globals = { "vim", "require" } },
-			workspace = { library = vim.api.nvim_get_runtime_file("", true) },
-			telemetry = { enable = false },
-		},
-	},
-})
-vim.lsp.enable(lsp_names)
-local keymap = vim.keymap
 
--- Go to definition
-keymap.set("n", "gd", vim.lsp.buf.definition, { desc = "Go to definition" })
--- Go to declaration
-keymap.set("n", "gD", vim.lsp.buf.declaration, { desc = "Go to declaration" })
--- Show hover documentation
-keymap.set("n", "K", vim.lsp.buf.hover, { desc = "Hover documentation" })
--- Find references
-keymap.set("n", "gr", vim.lsp.buf.references, { desc = "Find references" })
--- Go to implementation
-keymap.set("n", "gi", vim.lsp.buf.implementation, { desc = "Go to implementation" })
--- Go to type definition
-keymap.set("n", "gt", vim.lsp.buf.type_definition, { desc = "Go to type definition" })
--- Rename symbol
-keymap.set("n", "<leader>rn", vim.lsp.buf.rename, { desc = "Rename symbol" })
--- Code actions
-keymap.set({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, {
-	desc = "Code actions",
+vim.lsp.config("clangd", {
+	cmd = {
+		"clangd",
+		"--background-index",
+		"--header-insertion=never",
+		"--completion-style=detailed",
+		"--function-arg-placeholders=true",
+	},
 })
--- Show diagnostics for current line
-keymap.set("n", "df", vim.diagnostic.open_float, {
-	desc = "Line diagnostics",
+
+vim.lsp.enable("clangd")
+-- vim.lsp.enable({ "clangd", "zls" })  -- when you start Zig
+
+vim.api.nvim_create_autocmd("LspAttach", {
+	callback = function(ev)
+		local map = function(lhs, rhs, desc)
+			vim.keymap.set("n", lhs, rhs, { buffer = ev.buf, desc = desc })
+		end
+		map("gd", vim.lsp.buf.definition, "Go to definition")
+		map("gD", vim.lsp.buf.declaration, "Go to declaration")
+		map("gr", vim.lsp.buf.references, "References")
+		map("gi", vim.lsp.buf.implementation, "Implementation")
+		map("<leader>rn", vim.lsp.buf.rename, "Rename")
+		map("<leader>ca", vim.lsp.buf.code_action, "Code action")
+		map("df", vim.diagnostic.open_float, "Line diagnostics")
+		map("<leader>q", vim.diagnostic.setqflist, "Diagnostics to quickfix")
+	end,
 })
--- Populate quickfix list with diagnostics
-keymap.set("n", "<leader>q", vim.diagnostic.setqflist, {
-	desc = "Diagnostics to quickfix",
+
+vim.diagnostic.config({
+	virtual_text = true,
+	underline = true,
+	severity_sort = true,
 })
