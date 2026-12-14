@@ -6,6 +6,8 @@ require("utplaksh.packageManager.plugins.icons")
 
 require("utplaksh.packageManager.plugins.treesitter")
 require("utplaksh.packageManager.plugins.oil")
+require("utplaksh.packageManager.plugins.gitSigns")
+require("utplaksh.packageManager.plugins.lazygit")
 require("utplaksh.packageManager.plugins.telescope")
 
 -- language tooling: order matters
@@ -19,4 +21,3 @@ require("utplaksh.packageManager.plugins.luaLine")
 require("utplaksh.packageManager.plugins.smearCursor")
 require("utplaksh.packageManager.plugins.imageInTerminal")
 require("utplaksh.packageManager.plugins.colorizer")
-
