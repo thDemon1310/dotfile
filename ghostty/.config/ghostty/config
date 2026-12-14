@@ -43,3 +43,6 @@ window-padding-x = 8
 window-padding-y = 6
 window-padding-balance = true
 
+# Cursor Shaders
+custom-shader = shaders/cursor_warp.glsl
+custom-shader-animation = always
